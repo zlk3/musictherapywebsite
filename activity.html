@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Activity - Pitt Fuego</title>
+	<link rel="stylesheet" href="style.css">
+	<link href='https://fonts.googleapis.com/css?family=Roboto' rel='stylesheet'>
+</head>
+<body>
+	<a class="back-home" href="index.html" aria-label="Back to home">←</a>
+	<main class="page-activity" role="main">
+		<header>
+			<h1>Activity</h1>
+			<p class="lead">How are you feeling right now? </p>
+		</header>
+
+		<div class="image-button-wrap">
+			<a href="happy.html" class="image-button" aria-label="Open happy" id="happy-sticker" data-video="happydance1.mp4" data-info="happy.html">
+				<img src="pgrid4.jpg" alt="Open happy" />
+			</a>
+			<a href="sad.html" class="image-button" aria-label="Open sad" id="sad-sticker" data-video="saddance1.mp4" data-info="sad.html">
+				<img src="pgrid5.jpg" alt="Open sad" />
+			</a>
+			<a href="angry.html" class="image-button" aria-label="Open angry" id="angry-sticker" data-video="angrydance1.mp4" data-info="angry.html">
+				<img src="pgrid6.jpg" alt="Open angry" />
+			</a>
+		</div>
+
+<!-- Emotion overlay: single reusable overlay for all stickers -->
+<div id="emotion-overlay" style="display:none;position:fixed;inset:0;align-items:flex-start;justify-content:center;padding-top:6vh;background:rgba(0,0,0,0.85);z-index:9999;">
+	<div class="emotion-inner">
+		<video id="emotion-video" playsinline controls preload="auto">
+			<source src="" type="video/mp4">
+			Your browser does not support the video tag.
+		</video>
+			<div id="emotion-info" style="display:none;margin-top:0.75rem;color:#fff;text-align:left;max-width:800px;margin-left:auto;margin-right:auto;">
+				<!-- info content injected here -->
+			</div>
+			<div class="emotion-controls" role="group" aria-label="Emotion video controls">
+							<button id="emotion-replay">Replay</button>
+							<button id="emotion-more">More info</button>
+							<button id="emotion-close">Close</button>
+			</div>
+	</div>
+</div>
+
+<script>
+// Generic handler for emotion stickers: reads data-video and data-info from the anchor
+(function(){
+	var overlay = document.getElementById('emotion-overlay');
+	var video = document.getElementById('emotion-video');
+		var replay = document.getElementById('emotion-replay');
+		var more = document.getElementById('emotion-more');
+		var closer = document.getElementById('emotion-close');
+		var infoBox = document.getElementById('emotion-info');
+		var infoVisible = false;
+	var currentInfo = null;
+
+    
+
+	if (!overlay || !video) return;
+
+	function showFor(anchor) {
+		var src = anchor.getAttribute('data-video');
+		var info = anchor.getAttribute('data-info');
+		if (!src) return;
+	overlay.style.display = 'flex';
+		currentInfo = info || null;
+		var s = video.querySelector('source');
+		s.src = src;
+		try { video.load(); video.currentTime = 0; video.muted = false; video.volume = 0.9; } catch(e){}
+		var p = video.play();
+		if (p && p.catch) p.catch(function(){ /* ignore */ });
+	}
+
+		function hide() {
+			try { video.pause(); video.currentTime = 0; } catch(e){}
+			overlay.style.display = 'none';
+			currentInfo = null;
+			// reset info state
+			if (infoBox) { infoBox.style.display = 'none'; infoBox.innerHTML = ''; infoVisible = false; }
+			if (more) more.textContent = 'More info';
+			// reset any explicit sizing applied earlier
+			try {
+				var container = overlay.querySelector('div');
+				if (container) { container.style.width = ''; container.style.height = ''; }
+				video.style.width = ''; video.style.height = '';
+			} catch(e){}
+		}
+
+	document.querySelectorAll('.image-button').forEach(function(a){
+		if (a.getAttribute('data-video')) {
+			a.addEventListener('click', function(e){ e.preventDefault(); showFor(a); });
+		}
+	});
+
+	// Ensure angry sticker explicitly plays the angry video and does not navigate away
+	var angry = document.getElementById('angry-sticker');
+	if (angry) {
+		angry.addEventListener('click', function(e){
+			e.preventDefault();
+			// override src to be safe
+			angry.setAttribute('data-video', 'angrydance1.mp4');
+			showFor(angry);
+		});
+	}
+
+		replay.addEventListener('click', function(e){ e.preventDefault(); try { video.currentTime = 0; video.play(); } catch(e){} });
+		more.addEventListener('click', function(e){
+			e.preventDefault();
+			// If current info is happy.html, toggle the info panel instead of navigating
+				if (currentInfo === 'happy.html') {
+					if (!infoVisible) {
+								if (infoBox) {
+									infoBox.innerHTML = '<h3 style="margin-top:0;color:#fff;">Why this activity is great:</h3>\n<ul style="margin:0.5rem 0 0 1.25rem;color:#fff;line-height:1.6;">\n<li>Super quick</li>\n<li>Gets kids moving</li>\n<li>Lets them express happiness through their bodies</li>\n<li>Helps with listening skills and self-regulation</li>\n</ul>';
+									infoBox.style.display = 'block';
+								}
+								try { video.pause(); video.style.display = 'none'; } catch(e){}
+								try { replay.style.display = 'none'; } catch(e){}
+								more.textContent = 'Back to video';
+								infoVisible = true;
+					} else {
+						if (infoBox) { infoBox.style.display = 'none'; infoBox.innerHTML = ''; }
+						try { video.style.display = ''; video.currentTime = 0; video.play(); } catch(e){}
+						try { replay.style.display = ''; } catch(e){}
+						more.textContent = 'More info';
+						infoVisible = false;
+					}
+				} else if (currentInfo === 'sad.html') {
+					if (!infoVisible) {
+						if (infoBox) {
+							infoBox.innerHTML = '<h3 style="margin-top:0;color:#fff;">Why this activity is great:</h3>\n<ul style="margin:0.5rem 0 0 1.25rem;color:#fff;line-height:1.6;">\n<li>Calms the nervous system</li>\n<li>Helps kids identify and express feelings</li>\n<li>Gives comfort through movement and music</li>\n</ul>';
+							infoBox.style.display = 'block';
+						}
+						try { video.pause(); video.style.display = 'none'; } catch(e){}
+						try { replay.style.display = 'none'; } catch(e){}
+						more.textContent = 'Back to video';
+						infoVisible = true;
+					} else {
+						if (infoBox) { infoBox.style.display = 'none'; infoBox.innerHTML = ''; }
+						try { video.style.display = ''; video.currentTime = 0; video.play(); } catch(e){}
+						try { replay.style.display = ''; } catch(e){}
+						more.textContent = 'More info';
+						infoVisible = false;
+					}
+				} else if (currentInfo === 'angry.html') {
+					if (!infoVisible) {
+						if (infoBox) {
+							infoBox.innerHTML = '<h3 style="margin-top:0;color:#fff;">Why this activity is great:</h3>\n<ul style="margin:0.5rem 0 0 1.25rem;color:#fff;line-height:1.6;">\n<li>It gives kids a controlled way to release big, angry energy.</li>\n<li>The quick burst lets their body “get the anger out” safely.</li>\n<li>The deep breath at the end helps their brain shift into calm mode.</li>\n<li>It\'s short, fun, and easy for young kids to understand.</li>\n</ul>';
+							infoBox.style.display = 'block';
+						}
+						try { video.pause(); video.style.display = 'none'; } catch(e){}
+						try { replay.style.display = 'none'; } catch(e){}
+						more.textContent = 'Back to video';
+						infoVisible = true;
+					} else {
+						if (infoBox) { infoBox.style.display = 'none'; infoBox.innerHTML = ''; }
+						try { video.style.display = ''; video.currentTime = 0; video.play(); } catch(e){}
+						try { replay.style.display = ''; } catch(e){}
+						more.textContent = 'More info';
+						infoVisible = false;
+					}
+				} else {
+					if (currentInfo) window.location.href = currentInfo;
+				}
+		});
+	closer.addEventListener('click', function(e){ e.preventDefault(); hide(); });
+
+	// Close with Escape
+	document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && overlay.style.display === 'flex') hide(); });
+})();
+</script>
+ 
+ 	</main>
+</body>
+</html>
+
